@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AudioWaveform } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export function TopNav() {
@@ -13,13 +12,17 @@ export function TopNav() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         <Link
           href="/"
-          className="group flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-fg transition hover:text-accent"
+          className="group flex items-center gap-3 text-fg transition hover:text-accent"
         >
-          <AudioWaveform
-            className="h-5 w-5 text-accent transition group-hover:text-lavender"
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line2 bg-surface/90 font-sans text-lg font-bold leading-none tracking-tight text-accent shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] transition group-hover:border-accent/40 group-hover:text-lavender"
             aria-hidden
-          />
-          <span>SDR.coach</span>
+          >
+            D
+          </span>
+          <span className="font-sans text-sm font-semibold tracking-tight">
+            Directus Sales Coach
+          </span>
         </Link>
         <nav className="flex items-center gap-8 font-mono text-xs font-medium uppercase tracking-widest text-fg2">
           <a

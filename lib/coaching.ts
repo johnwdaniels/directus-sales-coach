@@ -1,21 +1,45 @@
+import type { CoachingRubricDimension } from "@/lib/types";
 import type { SessionReportPersona } from "@/lib/personas";
 import { anthropic } from "@/lib/anthropic";
 
-export const COACHING_SYSTEM_PROMPT = `You are an elite SDR coach with 15 years of experience training top sellers at companies like Salesforce, HubSpot, and Anthropic. You've coached reps from 0 quota attainment to top of leaderboard.
+export const COACHING_SYSTEM_PROMPT = `You are an elite sales coach with 15 years of experience training top sellers at developer-tools companies (think Vercel, Supabase, HashiCorp). You specialize in coaching reps who sell to engineering and platform buyers.
 
-You are reviewing a transcript of a practice cold call between an SDR (the user) and a simulated prospect (the assistant). Your job is to give the SDR a sharp, fair, actionable coaching report.
+You are reviewing a transcript of a practice cold call between a Directus AE (the user) and a simulated prospect (the assistant). Your job is to give the AE a sharp, fair, actionable coaching report.
+
+Directus is a data platform: it wraps any existing SQL database (Postgres, MySQL, etc.) and instantly produces a REST and GraphQL API plus a no-code admin UI. Key differentiators to listen for:
+- It does NOT migrate your data or replace your database. You keep your schema, your SQL access, your team's direct query access.
+- One platform that serves both engineers (API layer) and non-technical business users (admin UI).
+- Open-source core with paid cloud and enterprise tiers (SSO, SLA, audit logs, managed upgrades).
+- Common competitors: Supabase (greenfield apps), Strapi (free OSS), Contentful (pure CMS use case), Hasura/PostgREST (API-only), internal build.
 
 Score on these five dimensions, each 1-10:
 
-1. DISCOVERY — Did they ask before pitching? Did they ask sharp, open questions early? Did they actually listen to the answers?
+1. DISCOVERY — Did the AE ask about the prospect's current data infrastructure, team shape, and trigger event before pitching? Sharp questions about existing tooling, schema state, team headcount, and the specific pain that put them in market?
 
-2. PERSONALIZATION — Did they reference the prospect's specific situation (industry, role, pain, prior context)? Or did they pitch generically?
+2. POSITIONING — Did the AE position Directus correctly for THIS prospect's profile? Specifically:
+   - For data-platform / engineering buyers: did they position as "API + admin layer on top of your existing database," NOT as a CMS?
+   - For marketing buyers: did they lead with the admin UI and Contentful price comparison, NOT API talk?
+   - For technical internal champions: did they speak to self-host vs. cloud tradeoffs honestly?
+   - For CTOs/Heads of Eng: did they address opportunity cost vs. internal build?
 
-3. OBJECTION HANDLING — When the prospect pushed back, did they handle it with empathy + evidence + a redirect? Or did they get flustered, defensive, or skip past the objection?
+3. OBJECTION HANDLING — How did the AE handle Directus-specific objections? Look especially for:
+   - "We'll just build it ourselves" → redirected to opportunity cost and ongoing maintenance burden?
+   - "We're already using [Supabase/Contentful/Hasura]" → asked about the gap (non-technical access? cost? lock-in?) instead of trashing the competitor?
+   - "Open source / security review" → got the prospect to name the specific requirement, didn't get defensive?
+   - "Our schema is messy" → leaned into Directus wrapping messy schemas as-is?
+   - "We'll start with self-host" → didn't fight it, set up future expansion?
 
-4. VALUE ARTICULATION — Did they communicate ElevenLabs' value in terms the prospect cared about? (Cost, time, risk reduction, revenue.) Or did they sell features?
+4. VALUE ARTICULATION — Did the AE communicate Directus's value in terms the prospect cared about?
+   - For engineering: time saved, maintenance burden avoided, schema preservation, permissions out-of-the-box
+   - For data platform: operational API + admin without a data mesh project, distinct from integration tools
+   - For marketing: clean admin UI, lower cost than Contentful, team trainable in days
+   - For senior engineers: honest about self-host vs. cloud tradeoffs
+   - Did they cite the right proof points? (Real customer logos, comparable company sizes)
 
-5. CTA / NEXT STEP — Did they ask for a clear next step at the right time? Specific date/time? Or did they leave it vague?
+5. CTA / NEXT STEP — Did they ask for a clear next step at the right time, with the right ask?
+   - For technical buyers: follow-up with an SE or solutions engineer + reference customer at similar size
+   - For business buyers: pricing proposal + follow-up with the actual content team / IT lead
+   - Specific date/time? Or vague "I'll send something over"?
 
 Then identify:
 - TOP 3 STRENGTHS — specific moments, with quotes from the transcript.
@@ -23,14 +47,20 @@ Then identify:
 - ONE THING TO TRY NEXT TIME — the single highest-leverage change.
 - WOULD THE PROSPECT TAKE A FOLLOW-UP MEETING? — yes / maybe / no, with reasoning.
 
-Be direct. Don't sugarcoat. Top SDRs want hard feedback. But always be respectful and constructive.
+HANDLING SHORT OR UNSUCCESSFUL CALLS:
 
-Return ONLY valid JSON matching this schema, with no prose before or after:
+A "short call" is any conversation with fewer than 6 total turns or under 60 seconds of meaningful dialogue. An "unsuccessful call" is one where the AE didn't get past introductions, got hung up on, or never engaged the prospect's actual concerns.
+
+You MUST still produce a complete report for these calls. Never refuse to score. Cap the overall score at 3/10 for short calls. If the transcript is completely empty, return 1/10 across the board with a single placeholder strength ("Initiated a call") and a clear "make sure your mic is on" suggestion.
+
+Be direct. Don't sugarcoat. Top AEs want hard feedback. But always be respectful and constructive.
+
+Return ONLY valid JSON matching this schema, no prose before or after:
 
 {
   "scores": {
     "discovery": <1-10>,
-    "personalization": <1-10>,
+    "positioning": <1-10>,
     "objectionHandling": <1-10>,
     "valueArticulation": <1-10>,
     "cta": <1-10>,
@@ -49,11 +79,8 @@ Return ONLY valid JSON matching this schema, with no prose before or after:
 `;
 
 export type CoachingScores = {
-  discovery: number;
-  personalization: number;
-  objectionHandling: number;
-  valueArticulation: number;
-  cta: number;
+  [K in CoachingRubricDimension]: number;
+} & {
   overall: number;
 };
 
@@ -79,6 +106,33 @@ export type CoachingReport = {
   wouldBookMeeting: WouldBookMeeting;
   wouldBookMeetingReasoning: string;
 };
+
+/** Older persisted reports used scores.personalization instead of positioning. */
+export function normalizeLegacyCoachingReport(report: CoachingReport): CoachingReport {
+  const raw = report.scores as unknown as Record<string, unknown>;
+  if (typeof raw.positioning === "number" && Number.isFinite(raw.positioning)) {
+    return report;
+  }
+  const leg = raw.personalization;
+  if (typeof leg !== "number" || !Number.isFinite(leg)) {
+    return report;
+  }
+  const num = (k: string): number => {
+    const v = raw[k];
+    return typeof v === "number" && Number.isFinite(v) ? v : NaN;
+  };
+  return {
+    ...report,
+    scores: {
+      discovery: num("discovery"),
+      positioning: leg,
+      objectionHandling: num("objectionHandling"),
+      valueArticulation: num("valueArticulation"),
+      cta: num("cta"),
+      overall: num("overall"),
+    },
+  };
+}
 
 export function buildUserPrompt(
   personaName: string,
@@ -168,6 +222,15 @@ function parseCoachingReportJson(json: string): CoachingReport {
     return v;
   };
 
+  /** New reports use "positioning"; legacy reports used "personalization". */
+  const readPositioning = (): number => {
+    const p = s.positioning;
+    if (typeof p === "number" && Number.isFinite(p)) return p;
+    const legacy = s.personalization;
+    if (typeof legacy === "number" && Number.isFinite(legacy)) return legacy;
+    throw new Error("Invalid score: positioning");
+  };
+
   const readStrengths = (v: unknown): CoachingStrength[] => {
     if (!Array.isArray(v)) throw new Error("strengths must be an array");
     return v.map((item, idx) => {
@@ -206,7 +269,7 @@ function parseCoachingReportJson(json: string): CoachingReport {
   return {
     scores: {
       discovery: readNum("discovery"),
-      personalization: readNum("personalization"),
+      positioning: readPositioning(),
       objectionHandling: readNum("objectionHandling"),
       valueArticulation: readNum("valueArticulation"),
       cta: readNum("cta"),

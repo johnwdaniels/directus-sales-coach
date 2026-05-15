@@ -1,3 +1,11 @@
+/** Rubric sub-scores on coaching reports (excludes overall). */
+export type CoachingRubricDimension =
+  | "discovery"
+  | "positioning"
+  | "objectionHandling"
+  | "valueArticulation"
+  | "cta";
+
 export type CustomPersona = {
   id: string;
   name: string;

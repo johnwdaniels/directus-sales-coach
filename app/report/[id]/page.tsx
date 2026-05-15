@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getReport } from "@/lib/storage";
-import type { CoachingReport } from "@/lib/coaching";
+import {
+  normalizeLegacyCoachingReport,
+  type CoachingReport,
+} from "@/lib/coaching";
+import type { CoachingRubricDimension } from "@/lib/types";
 import { isCustomSessionPersona, type SessionReportPersona } from "@/lib/personas";
 import { ReportShareActions } from "@/components/ReportShareActions";
 
@@ -43,12 +47,15 @@ function scoreCardBorder(score: number): string {
   return "border-success/30 bg-success/5";
 }
 
-const DIMENSIONS = [
-  { key: "discovery" as const, label: "Discovery" },
-  { key: "personalization" as const, label: "Personalization" },
-  { key: "objectionHandling" as const, label: "Objection handling" },
-  { key: "valueArticulation" as const, label: "Value articulation" },
-  { key: "cta" as const, label: "CTA" },
+const DIMENSIONS: {
+  key: CoachingRubricDimension;
+  label: string;
+}[] = [
+  { key: "discovery", label: "Discovery" },
+  { key: "positioning", label: "Positioning" },
+  { key: "objectionHandling", label: "Objection handling" },
+  { key: "valueArticulation", label: "Value articulation" },
+  { key: "cta", label: "CTA" },
 ];
 
 function bookingPillClasses(
@@ -110,7 +117,8 @@ export default async function ReportPage({ params }: PageProps) {
     );
   }
 
-  const { report, persona, createdAt } = raw;
+  const { persona, createdAt } = raw;
+  const report = normalizeLegacyCoachingReport(raw.report as CoachingReport);
   const turnCount = typeof raw.turnCount === "number" ? raw.turnCount : 0;
   const conversationId =
     typeof raw.conversationId === "string" ? raw.conversationId : undefined;

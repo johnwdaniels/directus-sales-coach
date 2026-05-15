@@ -62,7 +62,7 @@ function formatMessages(messages: Array<Record<string, unknown>>): string {
     .map((m) => {
       const roleRaw = String(m.role ?? "").toLowerCase();
       const role =
-        roleRaw === "user" || roleRaw === "human" ? "SDR" : "PROSPECT";
+        roleRaw === "user" || roleRaw === "human" ? "AE" : "PROSPECT";
       const text = transcriptEntryText(m);
       return `${role}: ${text}`;
     })

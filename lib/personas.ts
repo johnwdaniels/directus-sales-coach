@@ -1,9 +1,9 @@
 export type PersonaId =
-  | "banking"
-  | "fintech"
-  | "media"
-  | "healthcare"
-  | "saas";
+  | "saas_eng"
+  | "startup_cto"
+  | "enterprise_data"
+  | "engineer"
+  | "marketing";
 
 export type Persona = {
   id: PersonaId;
@@ -28,49 +28,54 @@ export type SessionReportPersona = {
 
 export const PERSONAS: readonly Persona[] = [
   {
-    id: "banking",
-    name: "Marcus Reilly",
-    role: "VP CX, Hartford Trust (regional bank, 4.2k employees)",
+    id: "saas_eng",
+    name: "Alex Chen",
+    role: "Head of Engineering, Lumen Ops (400-person FinOps SaaS)",
     difficulty: "Hard",
-    blurb: "Skeptical. Two failed AI pilots. Compliance-anchored.",
-    agentId: process.env.NEXT_PUBLIC_AGENT_ID_BANKING ?? "",
-    emoji: "🏦",
+    blurb:
+      "Engineering is the bottleneck for every internal data request. Skeptical of new infra.",
+    agentId: process.env.NEXT_PUBLIC_AGENT_ID_SAAS_ENG ?? "",
+    emoji: "💻",
   },
   {
-    id: "fintech",
-    name: "Priya Shah",
-    role: "Head of Engineering, Stride (Series B fintech)",
+    id: "startup_cto",
+    name: "Maria Santos",
+    role: "CTO, Foundry (90-person Series C construction tech)",
+    difficulty: "Hard",
+    blurb:
+      "Inherited a Django admin held together with tape. Burned before by Directus's earlier maturity.",
+    agentId: process.env.NEXT_PUBLIC_AGENT_ID_STARTUP_CTO ?? "",
+    emoji: "🏗️",
+  },
+  {
+    id: "enterprise_data",
+    name: "Derek Okafor",
+    role:
+      "Director of Data Platform, Caswell Industries (2,500-person manufacturer)",
+    difficulty: "Hard",
+    blurb:
+      "Thinks this is a CMS pitch. Owns MuleSoft. Reposition or lose him.",
+    agentId: process.env.NEXT_PUBLIC_AGENT_ID_ENTERPRISE_DATA ?? "",
+    emoji: "🏭",
+  },
+  {
+    id: "engineer",
+    name: "Priya Nair",
+    role: "Senior SWE, Mosaic Media (600-person digital publisher)",
     difficulty: "Technical",
-    blurb: "Technical, evaluating Vapi. Will catch BS instantly.",
-    agentId: process.env.NEXT_PUBLIC_AGENT_ID_FINTECH ?? "",
-    emoji: "🧪",
+    blurb:
+      "Already self-hosted. Wants $30k for cloud. Will catch BS instantly.",
+    agentId: process.env.NEXT_PUBLIC_AGENT_ID_ENGINEER ?? "",
+    emoji: "🛠️",
   },
   {
-    id: "media",
-    name: "Anna Lindqvist",
-    role: "Head of Localization, Northstar Media",
-    difficulty: "Hard",
-    blurb: "Veteran, protective of voice actors, CEO mandate.",
-    agentId: process.env.NEXT_PUBLIC_AGENT_ID_MEDIA ?? "",
-    emoji: "🎬",
-  },
-  {
-    id: "healthcare",
-    name: "David Chen",
-    role: "COO, Lumen Health (Series A healthtech)",
-    difficulty: "Hard",
-    blurb: "HIPAA-anchored. Won't engage without compliance discussion.",
-    agentId: process.env.NEXT_PUBLIC_AGENT_ID_HEALTHCARE ?? "",
-    emoji: "🏥",
-  },
-  {
-    id: "saas",
-    name: "Tomás Rivera",
-    role: "CRO, FieldOps (SMB SaaS)",
+    id: "marketing",
+    name: "Tom Brewer",
+    role: "VP Marketing, Northpoint Goods (800-person retail brand)",
     difficulty: "Warm",
-    blurb: "In-market. Comparing to Bland & 11x. Wants commercial answers.",
-    agentId: process.env.NEXT_PUBLIC_AGENT_ID_SAAS ?? "",
-    emoji: "📈",
+    blurb: "Sick of Contentful costs. Non-technical. Show him the admin UI.",
+    agentId: process.env.NEXT_PUBLIC_AGENT_ID_MARKETING ?? "",
+    emoji: "🛍️",
   },
 ];
 

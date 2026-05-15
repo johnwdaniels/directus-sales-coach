@@ -9,7 +9,7 @@ type EndSessionBody = {
   conversationId?: string;
   personaId?: string;
   customPersonaId?: string;
-  /** Fallback when ElevenLabs transcript is not ready yet (same format as server: `SDR:` / `PROSPECT:` lines). */
+  /** Fallback when ElevenLabs transcript is not ready yet (same format as server: `AE:` / `PROSPECT:` lines). */
   clientTranscript?: string;
 };
 
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
       transcriptForModel = [
         "[NO TRANSCRIPT CAPTURED]",
         "",
-        "No spoken dialogue from the SDR or prospect was available for this session. Possible reasons: the call ended before any exchange, the transcript was not ready yet, only non-spoken events were logged, or a connection issue.",
+        "No spoken dialogue from the AE or prospect was available for this session. Possible reasons: the call ended before any exchange, the transcript was not ready yet, only non-spoken events were logged, or a connection issue.",
         "",
         "Produce a full coaching report anyway: use low scores (typically 1–3) where you cannot observe behavior, state clearly that feedback is limited by missing evidence, and give concrete next steps (e.g. run a longer call with working mic, wait a few seconds after hang-up before ending, verify agent and network).",
       ].join("\n");

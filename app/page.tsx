@@ -11,21 +11,22 @@ export default async function Home() {
         <div className="mesh-gradient" aria-hidden />
         <div className="relative mx-auto max-w-4xl">
           <h1 className="text-4xl font-semibold tracking-tighter text-fg md:text-6xl md:leading-[1.05]">
-            Practice cold calls
-            <br />
+            Practice selling Directus{" "}
+            <span className="text-fg3">/</span>{" "}
             <span className="bg-gradient-to-r from-accent via-lavender to-accent bg-clip-text text-transparent">
-              against AI prospects
+              against real prospects
             </span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fg2">
-            Five real-world prospect personas. Live voice conversations. Coaching
-            from Claude after every call.
+            Five real prospect personas pulled from our pipeline. Live voice
+            cold-calls. Coached afterward by Claude on the things that actually
+            close Directus deals.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4 text-fg2 md:gap-6">
             {[
-              { label: "5 personas", dot: "bg-accent" },
-              { label: "Voice-native", dot: "bg-lavender" },
-              { label: "AI-coached", dot: "bg-success" },
+              { label: "5 ICP PERSONAS", dot: "bg-accent" },
+              { label: "VOICE-NATIVE", dot: "bg-lavender" },
+              { label: "AI-COACHED", dot: "bg-success" },
             ].map((pill) => (
               <div
                 key={pill.label}
@@ -73,18 +74,18 @@ export default async function Home() {
           {[
             {
               n: "01",
-              title: "Choose a persona",
-              body: "Banking, fintech, media, healthcare, or SaaS — each with a distinct voice and buying posture.",
+              title: "Choose a prospect",
+              body: "Engineering, data platform, marketing, and startup ICPs — each with different objections and buying posture.",
             },
             {
               n: "02",
-              title: "Practice the call",
-              body: "Start a live session. Speak naturally; end the call when you would hang up in real life.",
+              title: "Run a practice call",
+              body: "Live voice with ElevenLabs: cold-call the prospect, then hang up when you would in real life.",
             },
             {
               n: "03",
-              title: "Get coached by Claude",
-              body: "We pull the transcript, score the rubric, and save a shareable report you can send anywhere.",
+              title: "Get Directus-specific coaching",
+              body: "Claude scores discovery, positioning vs. CMS pitch traps, objection handling, value articulation, and your CTA — then saves a shareable report.",
             },
           ].map((step, i) => (
             <div

@@ -11,15 +11,15 @@ const siteUrl =
     ? `https://${process.env.VERCEL_URL}`
     : "http://localhost:3000");
 
-const defaultTitle = "SDR Role-Play Coach — practice with AI prospects";
+const defaultTitle = "Directus Sales Coach";
 const defaultDescription =
-  "Practice cold calls against 5 realistic AI prospect personas. Get coached afterward.";
+  "Internal sales practice for Directus — five ICP voice personas, live cold-calls, and Claude coaching on what closes deals.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: defaultTitle,
-    template: "%s · SDR Role-Play Coach",
+    template: "%s · Directus Sales Coach",
   },
   description: defaultDescription,
   openGraph: {

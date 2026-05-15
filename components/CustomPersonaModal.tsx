@@ -312,13 +312,13 @@ export function CustomPersonaModal({ open, onClose }: CustomPersonaModalProps) {
             </button>
 
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-accent">
-              // BUILD YOUR PROSPECT
+              // PRACTICE
             </p>
             <h2
               id="custom-persona-modal-title"
               className="mt-2 pr-10 text-2xl font-semibold tracking-tight text-fg"
             >
-              Who are we calling?
+              Practice against a real prospect
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-fg2">
               Drop in a real person — Claude will turn them into a prospect.
@@ -447,7 +447,7 @@ export function CustomPersonaModal({ open, onClose }: CustomPersonaModalProps) {
                       type="text"
                       required
                       autoComplete="name"
-                      placeholder="Sarah Chen"
+                      placeholder="Maria Santos"
                       value={name}
                       onChange={(e) => {
                         setName(e.target.value);
@@ -476,7 +476,7 @@ export function CustomPersonaModal({ open, onClose }: CustomPersonaModalProps) {
                       name="role"
                       type="text"
                       required
-                      placeholder="VP of Customer Success"
+                      placeholder="CTO"
                       value={role}
                       onChange={(e) => {
                         setRole(e.target.value);
@@ -505,7 +505,7 @@ export function CustomPersonaModal({ open, onClose }: CustomPersonaModalProps) {
                       name="company"
                       type="text"
                       required
-                      placeholder="Datadog"
+                      placeholder="Foundry (Construction Tech, Series C)"
                       value={company}
                       onChange={(e) => {
                         setCompany(e.target.value);
@@ -555,7 +555,7 @@ export function CustomPersonaModal({ open, onClose }: CustomPersonaModalProps) {
                       id="cp-snippet"
                       name="sourceSnippet"
                       rows={4}
-                      placeholder="Optional — paste their LinkedIn About section, headline, or any bio details. The more context, the more realistic your practice partner."
+                      placeholder="Optional"
                       value={sourceSnippet}
                       onChange={(e) => {
                         setSourceSnippet(e.target.value);
@@ -567,9 +567,8 @@ export function CustomPersonaModal({ open, onClose }: CustomPersonaModalProps) {
                       )}
                     />
                     <p className="mt-2 text-xs leading-relaxed text-fg3">
-                      Paste manually — we don&apos;t scrape LinkedIn (their ToS,
-                      plus it&apos;s unreliable). The more you give us, the better
-                      the result.
+                      Paste manually — bio, role description, or any recent context
+                      from their LinkedIn or your CRM.
                     </p>
                   </div>
 

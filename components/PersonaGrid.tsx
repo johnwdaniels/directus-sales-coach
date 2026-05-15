@@ -34,7 +34,7 @@ function PersonaCard({
           "shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]",
           "transition duration-300 ease-out",
           "hover:-translate-y-1 hover:scale-[1.01]",
-          "hover:border-accent/35 hover:shadow-[0_0_0_1px_rgba(167,139,250,0.12),0_24px_60px_-24px_rgba(94,234,212,0.22)]",
+          "hover:border-accent/35 hover:shadow-[0_0_0_1px_rgba(167,139,250,0.12),0_24px_60px_-24px_rgba(102,68,255,0.22)]",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >

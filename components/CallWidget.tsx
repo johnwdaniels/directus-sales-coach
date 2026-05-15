@@ -77,7 +77,7 @@ function CallSession(props: CallSessionProps) {
   const router = useRouter();
   const pathname = usePathname();
   const conversationIdRef = useRef<string | null>(null);
-  /** Lines `SDR: …` / `PROSPECT: …` from live SDK events — fills gaps when the ConvAI API transcript lags (common right after hang-up, including custom persona / overrides). */
+  /** Lines `AE: …` / `PROSPECT: …` from live SDK events — fills gaps when the ConvAI API transcript lags (common right after hang-up, including custom persona / overrides). */
   const clientTranscriptLinesRef = useRef<string[]>([]);
   const stageTimerRef = useRef<number | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -270,7 +270,7 @@ function CallSession(props: CallSessionProps) {
 
         const roleLower = role.toLowerCase();
         const label =
-          roleLower === "user" || roleLower === "human" ? "SDR" : "PROSPECT";
+          roleLower === "user" || roleLower === "human" ? "AE" : "PROSPECT";
         const fullText = String(e.message ?? e.text ?? e.content ?? "").trim();
         if (!fullText) return;
         const line = `${label}: ${fullText}`;
@@ -357,7 +357,7 @@ function CallSession(props: CallSessionProps) {
     avatarState === "idle"
       ? "bg-surface ring-1 ring-line2"
       : avatarState === "speaking"
-        ? "bg-accent/10 ring-2 ring-accent/50 shadow-[0_0_48px_-10px_rgba(94,234,212,0.45)] animate-pulse"
+        ? "bg-accent/10 ring-2 ring-accent/50 shadow-[0_0_48px_-10px_rgba(102,68,255,0.45)] animate-pulse"
         : avatarState === "listening"
           ? "bg-lavender/10 ring-2 ring-lavender/40 shadow-[0_0_40px_-12px_rgba(167,139,250,0.35)] animate-pulse"
           : "bg-surface ring-1 ring-line3 animate-pulse";
@@ -467,7 +467,7 @@ function CallSession(props: CallSessionProps) {
           }
           className={cn(
             "min-h-14 w-full max-w-sm rounded-xl px-8 py-4 font-mono text-sm font-semibold uppercase tracking-widest",
-            "bg-accent text-canvas shadow-[0_0_40px_-12px_rgba(94,234,212,0.45)] transition hover:brightness-110",
+            "bg-accent text-canvas shadow-[0_0_40px_-12px_rgba(102,68,255,0.45)] transition hover:brightness-110",
             "disabled:cursor-not-allowed disabled:opacity-40",
           )}
         >

@@ -41,7 +41,7 @@ export function ReportShareActions() {
         className={cn(
           "inline-flex items-center justify-center rounded-xl px-6 py-3",
           "font-mono text-xs font-semibold uppercase tracking-widest",
-          "bg-accent text-canvas shadow-[0_0_32px_-10px_rgba(94,234,212,0.35)] transition hover:brightness-110",
+          "bg-accent text-canvas shadow-[0_0_32px_-10px_rgba(102,68,255,0.35)] transition hover:brightness-110",
         )}
       >
         Try another persona

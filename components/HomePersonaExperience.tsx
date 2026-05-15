@@ -34,7 +34,7 @@ export function HomePersonaExperience() {
                 "transition duration-300 ease-out",
                 "hover:-translate-y-1 hover:scale-[1.01]",
                 "hover:border-solid hover:border-accent",
-                "hover:shadow-[0_0_0_1px_rgba(94,234,212,0.15),0_24px_60px_-24px_rgba(94,234,212,0.18)]",
+                "hover:shadow-[0_0_0_1px_rgba(102,68,255,0.16),0_24px_60px_-24px_rgba(102,68,255,0.2)]",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               )}
             >
@@ -49,7 +49,7 @@ export function HomePersonaExperience() {
                   aria-hidden
                 />
                 <h2 className="mt-4 text-xl font-semibold tracking-tight text-fg">
-                  Build your own prospect
+                  Practice against a real prospect
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-fg2">
                   Paste a real person&apos;s details. Claude generates a

@@ -11,7 +11,7 @@
   --border-subtle: rgba(255, 255, 255, 0.06);
   --border-default: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --accent-primary: #5eead4;
+  --accent-primary: #6644ff;
   --accent-secondary: #a78bfa;
   --accent-warn: #fbbf24;
   --accent-danger: #f87171;
@@ -76,7 +76,7 @@ body::before {
   pointer-events: none;
   background: radial-gradient(
     ellipse 90% 55% at 50% -5%,
-    rgba(94, 234, 212, 0.1),
+    rgba(102, 68, 255, 0.12),
     transparent 58%
   );
 }
@@ -95,7 +95,7 @@ body::after {
 }
 
 ::selection {
-  background-color: rgba(94, 234, 212, 0.28);
+  background-color: rgba(102, 68, 255, 0.35);
   color: var(--text-primary);
 }
 
@@ -107,11 +107,11 @@ body::after {
   opacity: 0.35;
   background: conic-gradient(
     from 180deg at 50% 50%,
-    rgba(94, 234, 212, 0.12),
-    rgba(167, 139, 250, 0.14),
-    rgba(94, 234, 212, 0.08),
+    rgba(102, 68, 255, 0.14),
+    rgba(167, 139, 250, 0.16),
+    rgba(102, 68, 255, 0.09),
     rgba(52, 211, 153, 0.06),
-    rgba(94, 234, 212, 0.12)
+    rgba(102, 68, 255, 0.14)
   );
   filter: blur(48px);
   animation: mesh-spin 30s linear infinite;

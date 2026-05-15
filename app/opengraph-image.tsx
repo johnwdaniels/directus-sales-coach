@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "SDR Role-Play Coach — practice cold calls with AI prospects";
+  "Directus Sales Coach — practice voice calls with realistic prospect personas";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,21 +17,21 @@ export default function OpenGraphImage() {
           alignItems: "center",
           justifyContent: "center",
           background:
-            "linear-gradient(145deg, #020617 0%, #0f172a 42%, #022c22 100%)",
+            "linear-gradient(145deg, #08090b 0%, #12101a 42%, #1a1030 100%)",
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
         }}
       >
         <div
           style={{
-            color: "#34d399",
+            color: "#6644ff",
             fontSize: 26,
             fontWeight: 600,
             letterSpacing: "0.12em",
             textTransform: "uppercase",
           }}
         >
-          SDR Role-Play Coach
+          Directus Sales Coach
         </div>
         <div
           style={{
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
             padding: "0 48px",
           }}
         >
-          Practice with AI prospects — get coached after every call
+          Practice selling Directus — coached after every call
         </div>
         <div
           style={{
@@ -58,8 +58,7 @@ export default function OpenGraphImage() {
             lineHeight: 1.35,
           }}
         >
-          Five realistic personas · Claude coaching rubric · ElevenLabs
-          Conversational AI
+          Five ICP personas · Directus-specific rubric · ElevenLabs voice
         </div>
       </div>
     ),
