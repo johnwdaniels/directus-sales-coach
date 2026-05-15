@@ -8,7 +8,7 @@ Pick a built-in ICP or **practice against a real prospect** from your pipeline (
 
 ## Custom prospects
 
-**Claude** generates a full voice-agent **system prompt**, **first line**, difficulty, blurb, and objection previews from the details you enter. Content is stored in **Supabase** (`custom_personas`) and reused for practice and report metadata.
+**Claude** generates a full voice-agent **system prompt**, **first line**, difficulty, blurb, and objection previews from the details you enter. With **Supabase** configured, rows live in **`custom_personas`** and are reused for practice and report metadata. **Local development without Supabase** uses an in-memory store instead (same Node process only; **Vercel still requires Supabase** for custom prospects).
 
 ### ElevenLabs overrides (custom only)
 

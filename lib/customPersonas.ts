@@ -1,4 +1,4 @@
-import { getSupabaseServiceRoleClient } from "@/lib/storage";
+import { getSupabaseServiceRoleClient, isVercelDeployment } from "@/lib/storage";
 import type { CustomPersona, GeneratedPersonaContent } from "@/lib/types";
 
 const TABLE = "custom_personas";
@@ -78,6 +78,50 @@ function rowToCustomPersona(row: CustomPersonaRow): CustomPersona {
   return base;
 }
 
+const MEMORY_CUSTOM_KEY = "__directus_sales_coach_custom_personas_v1__" as const;
+
+function getMemoryCustomStore(): Map<string, CustomPersona> {
+  const g = globalThis as unknown as Record<string, Map<string, CustomPersona>>;
+  if (!g[MEMORY_CUSTOM_KEY]) {
+    g[MEMORY_CUSTOM_KEY] = new Map();
+  }
+  return g[MEMORY_CUSTOM_KEY];
+}
+
+function buildInMemoryCustomPersona(
+  id: string,
+  input: {
+    name: string;
+    role: string;
+    company: string;
+    linkedinUrl?: string;
+    sourceSnippet?: string;
+    generated: GeneratedPersonaContent;
+  },
+): CustomPersona {
+  const createdAt = new Date().toISOString();
+  const p: CustomPersona = {
+    id,
+    name: input.name,
+    role: input.role,
+    company: input.company,
+    generatedPrompt: input.generated.generatedPrompt,
+    generatedFirstMessage: input.generated.generatedFirstMessage,
+    difficulty: input.generated.difficulty,
+    blurb: input.generated.blurb,
+    objectionsPreview: input.generated.objectionsPreview,
+    createdAt,
+  };
+  const li = input.linkedinUrl?.trim();
+  if (li) p.linkedinUrl = li;
+  const sn = input.sourceSnippet?.trim();
+  if (sn) p.sourceSnippet = sn;
+  if (input.generated.voiceHint) {
+    p.voiceHint = input.generated.voiceHint;
+  }
+  return p;
+}
+
 export async function createCustomPersona(input: {
   name: string;
   role: string;
@@ -88,9 +132,15 @@ export async function createCustomPersona(input: {
 }): Promise<CustomPersona> {
   const client = getSupabaseServiceRoleClient();
   if (!client) {
-    throw new Error(
-      "Supabase is not configured (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required to save custom personas)",
-    );
+    if (isVercelDeployment()) {
+      throw new Error(
+        "Supabase is required on Vercel to save custom prospects. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, create the custom_personas table, then redeploy.",
+      );
+    }
+    const id = `cp_${crypto.randomUUID()}`;
+    const persona = buildInMemoryCustomPersona(id, input);
+    getMemoryCustomStore().set(id, persona);
+    return persona;
   }
 
   const id = `cp_${crypto.randomUUID()}`;
@@ -157,14 +207,28 @@ function rowToRecentListItem(row: RecentRow): RecentCustomPersonaListItem | null
 
 /**
  * Most recent custom personas for the landing page (newest first).
- * Returns an empty array when Supabase is not configured or on read error.
+ * Without Supabase: uses in-memory store on local dev only (not on Vercel).
+ * Returns an empty array on read error or when Supabase is missing on Vercel.
  */
 export async function listRecentCustomPersonas(
   limit = 6,
 ): Promise<RecentCustomPersonaListItem[]> {
   const client = getSupabaseServiceRoleClient();
   if (!client) {
-    return [];
+    if (isVercelDeployment()) {
+      return [];
+    }
+    return [...getMemoryCustomStore().values()]
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        role: p.role,
+        company: p.company,
+        difficulty: p.difficulty,
+        createdAt: p.createdAt,
+      }))
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+      .slice(0, limit);
   }
 
   const { data, error } = await client
@@ -196,7 +260,10 @@ export async function getCustomPersona(
 ): Promise<CustomPersona | null> {
   const client = getSupabaseServiceRoleClient();
   if (!client) {
-    return null;
+    if (isVercelDeployment()) {
+      return null;
+    }
+    return getMemoryCustomStore().get(id) ?? null;
   }
 
   const { data, error } = await client

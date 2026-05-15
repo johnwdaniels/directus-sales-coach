@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createCustomPersona } from "@/lib/customPersonas";
 import { generatePersona } from "@/lib/personaGenerator";
-import { getSupabaseServiceRoleClient } from "@/lib/storage";
+import {
+  getSupabaseServiceRoleClient,
+  isVercelDeployment,
+} from "@/lib/storage";
 
 type GeneratePersonaBody = {
   name?: string;
@@ -64,11 +67,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!getSupabaseServiceRoleClient()) {
+    if (!getSupabaseServiceRoleClient() && isVercelDeployment()) {
       return NextResponse.json(
         {
           error:
-            "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to .env.local so custom prospects can be saved.",
+            "Supabase is required on Vercel to save custom prospects. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to this project, create the custom_personas table, then redeploy.",
         },
         { status: 503 },
       );

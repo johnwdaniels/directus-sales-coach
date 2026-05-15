@@ -19,14 +19,19 @@ type StoredSessionReport = {
   transcript: string;
   rawConversation?: unknown;
   persona: SessionReportPersona;
-  createdAt: number;
+  /** Stored as ms number in app code; JSONB round-trip may yield ISO string. */
+  createdAt: number | string;
 };
 
 function isStoredSessionReport(v: unknown): v is StoredSessionReport {
   if (!v || typeof v !== "object") return false;
   const o = v as Record<string, unknown>;
+  const createdRaw = o.createdAt;
+  const createdOk =
+    (typeof createdRaw === "number" && Number.isFinite(createdRaw)) ||
+    (typeof createdRaw === "string" && Number.isFinite(Date.parse(createdRaw)));
   return (
-    typeof o.createdAt === "number" &&
+    createdOk &&
     o.report !== null &&
     typeof o.report === "object" &&
     o.persona !== null &&
@@ -101,7 +106,25 @@ function bookingHeadline(booking: CoachingReport["wouldBookMeeting"]): string {
 export default async function ReportPage({ params }: PageProps) {
   const { id } = await params;
   const decodedId = decodeURIComponent(id);
-  const raw = await getReport<unknown>(decodedId);
+
+  let raw: unknown;
+  try {
+    raw = await getReport<unknown>(decodedId);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unknown error";
+    return (
+      <div className="mx-auto max-w-lg space-y-6 py-16 text-center">
+        <p className="text-lg font-semibold text-danger">Could not load report</p>
+        <p className="text-sm leading-relaxed text-fg2">{msg}</p>
+        <Link
+          href="/"
+          className="inline-block font-mono text-xs font-semibold uppercase tracking-widest text-accent underline-offset-4 hover:text-lavender hover:underline"
+        >
+          ← Back to home
+        </Link>
+      </div>
+    );
+  }
 
   if (!raw || !isStoredSessionReport(raw)) {
     return (

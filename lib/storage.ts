@@ -101,8 +101,12 @@ function getSupabase(): SupabaseClient | null {
   return getSupabaseServiceRoleClient();
 }
 
+/** Vercel serverless: each invocation has its own isolate — in-memory Maps are not shared. */
+export function isVercelDeployment(): boolean {
+  return process.env.VERCEL === "1";
+}
+
 export async function saveReport(id: string, data: unknown): Promise<void> {
-  const memoryKey = `${REPORT_PREFIX}${id}`;
   const payload = data as Record<string, unknown>;
   const transcript =
     payload && typeof payload.transcript === "string" ? payload.transcript : "";
@@ -116,69 +120,78 @@ export async function saveReport(id: string, data: unknown): Promise<void> {
       : Date.now();
 
   if (useMemoryFallbackOnly()) {
-    getMemoryStore().set(memoryKey, data);
+    if (isVercelDeployment()) {
+      throw new Error(
+        "Reports cannot be saved without Supabase on Vercel. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on this project, add the public.reports table, then redeploy.",
+      );
+    }
+    getMemoryStore().set(`${REPORT_PREFIX}${id}`, data);
     return;
   }
 
   const client = getSupabase();
-  if (client) {
-    try {
-      // Schema: public.reports(id text PK, report jsonb, transcript text, persona jsonb, created_at timestamptz).
-      // `report` holds the full session blob (coaching output + conversationId, turnCount, rawConversation, etc.).
-      const { error } = await client.from(REPORTS_TABLE).upsert(
-        {
-          id,
-          report: data,
-          transcript,
-          persona,
-          created_at: new Date(createdAtMs).toISOString(),
-        },
-        { onConflict: "id" },
-      );
-      if (error) {
-        throw error;
-      }
-      return;
-    } catch (err) {
-      console.warn(
-        "[storage] Supabase upsert failed; using in-memory store:",
-        err,
+  if (!client) {
+    if (isVercelDeployment()) {
+      throw new Error(
+        "Supabase is not usable (check NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY). Reports cannot be stored on Vercel without it.",
       );
     }
+    getMemoryStore().set(`${REPORT_PREFIX}${id}`, data);
+    return;
   }
 
-  getMemoryStore().set(memoryKey, data);
+  // Schema: public.reports(id text PK, report jsonb, transcript text, persona jsonb, created_at timestamptz).
+  // `report` holds the full session blob (coaching output + conversationId, turnCount, rawConversation, etc.).
+  const { error } = await client.from(REPORTS_TABLE).upsert(
+    {
+      id,
+      report: data,
+      transcript,
+      persona,
+      created_at: new Date(createdAtMs).toISOString(),
+    },
+    { onConflict: "id" },
+  );
+  if (error) {
+    console.error("[storage] Supabase upsert failed:", error);
+    throw new Error(
+      `Could not save report to Supabase: ${error.message}. Check the reports table, RLS policies (service role should bypass RLS), and env vars.`,
+    );
+  }
 }
 
 export async function getReport<T = unknown>(id: string): Promise<T | null> {
   const memoryKey = `${REPORT_PREFIX}${id}`;
 
   if (useMemoryFallbackOnly()) {
+    if (isVercelDeployment()) {
+      return null;
+    }
     return (getMemoryStore().get(memoryKey) as T) ?? null;
   }
 
   const client = getSupabase();
   if (client) {
-    try {
-      const { data, error } = await client
-        .from(REPORTS_TABLE)
-        .select("report")
-        .eq("id", id)
-        .maybeSingle();
+    const { data, error } = await client
+      .from(REPORTS_TABLE)
+      .select("report")
+      .eq("id", id)
+      .maybeSingle();
 
-      if (error) {
-        throw error;
-      }
-      if (data?.report != null) {
-        return data.report as T;
-      }
-    } catch (err) {
-      console.warn(
-        "[storage] Supabase select failed; checking in-memory store:",
-        err,
+    if (error) {
+      console.error("[storage] Supabase select failed:", error);
+      throw new Error(
+        `Could not load report: ${error.message}. Check Supabase configuration.`,
       );
     }
+    if (data?.report != null) {
+      return data.report as T;
+    }
+    return null;
   }
 
+  if (isVercelDeployment()) {
+    return null;
+  }
   return (getMemoryStore().get(memoryKey) as T) ?? null;
 }
